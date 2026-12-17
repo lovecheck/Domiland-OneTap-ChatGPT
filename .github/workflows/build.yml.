@@ -1,4 +1,4 @@
-name: Build Android APK from uploaded ZIP
+name: Build Domiland OneTap APK
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,21 +26,24 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Unpack Android project ZIP
+      - name: Check uploaded project archive
+        run: test -f Domiland-OneTap-GitHub.zip
+
+      - name: Unpack Android project
         run: unzip -q Domiland-OneTap-GitHub.zip -d source
 
       - name: Build debug APK
         working-directory: source/domiland-one-tap
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Shlagbaum-3-debug-apk
